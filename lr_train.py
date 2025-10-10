@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-
+import argparse
 class LinearRegTrain:
     def __init__(self, arr):
         self.arr = arr
@@ -77,8 +77,8 @@ def get_set():
 def get_unscaled_thetas(arr,t0,t1):
     X = arr[:, 0]
     Y = arr[:,1]
-    mean_x = np.mean(X)
-    mean_y = np.mean(Y)
+    mean_x = sum(X) / len(X)
+    mean_y = sum(Y) / len(Y)
     std_x = get_std(X)
     std_y = get_std(Y)
 
@@ -107,6 +107,10 @@ def draw_graph(arr, t0, t1, regression=False):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Linear Regression with Gradient Descent")
+    parser.add_argument("--showgraph", type=bool, default=False)
+    parser.add_argument("--showregression", type=bool, default=False)
+    args = parser.parse_args()
     try:
         arr = get_set()
         arr_n = normalize_set(arr)
@@ -117,7 +121,8 @@ def main():
     lr = LinearRegTrain(arr_n)
     lr.iterate()
     t0_unscaled, t1_unscaled = get_unscaled_thetas(arr, lr.t0,lr.t1)
-    draw_graph(arr,t0_unscaled, t1_unscaled, regression=True)
+    if args.showgraph:
+        draw_graph(arr,t0_unscaled, t1_unscaled, args.showregression)
     with open("thetas", "w") as f:
          f.write(str(t0_unscaled) + "\n")
          f.write(str(t1_unscaled))
